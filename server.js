@@ -193,7 +193,19 @@ const server = http.createServer(async (req, res) => {
       const jobDir = path.join(JOBS_DIR, jobId);
       fs.mkdirSync(jobDir, { recursive: true });
 
-      const args = [...baseYtArgs(), "--newline", "--continue", "-P", jobDir];
+      const args = [
+        ...baseYtArgs(),
+        "--newline",
+        "--continue",
+        "--fragment-retries",
+        "20",
+        "--retries",
+        "10",
+        "--retry-sleep",
+        "3",
+        "-P",
+        jobDir
+      ];
       if (isPlaylist) {
         args.push("--yes-playlist");
         if (playlistItems.length > 0) {

@@ -481,9 +481,26 @@
       }
     };
 
+    function notifyUser(title, body) {
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification(title, { body, icon: "/icon.png" });
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && activeJobId && pollTimer) {
+        pollStatus();
+      }
+    });
+
     downloadBtn.onclick = async () => {
       const url = urlBox.value.trim();
       if (!url) return alert("Paste a video or playlist link first.");
+      if ("Notification" in window && Notification.permission === "default") {
+        try { Notification.requestPermission(); } catch (_) {}
+      }
       const isPlaylist = playlistItems.length > 0;
       const selectedIndices = isPlaylist
         ? playlistItems.filter((p) => p.selected).map((p) => p.index)
@@ -538,6 +555,7 @@
           pollTimer = null;
           setBusy(false);
           if (data.status === "done" && Array.isArray(data.files)) {
+            notifyUser("حمّلني حمّل", "Download complete! Tap to save your file.");
             filesBox.innerHTML = "";
             for (const f of data.files) {
               const a = document.createElement("a");
@@ -547,6 +565,8 @@
               a.innerHTML = `<span>⬇ ${f.name}</span><span class="file-size">${formatBytes(f.size)}</span>`;
               filesBox.appendChild(a);
             }
+          } else if (data.status === "error") {
+            notifyUser("حمّلني حمّل", data.statusText || "Download failed.");
           }
         }
       } catch (_) {}
