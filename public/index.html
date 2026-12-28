@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="حمّلني حمّل" />
+  <meta id="themeMeta" name="theme-color" content="#0B132B" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" href="/icon.png" />
+  <title>حمّلني حمّل</title>
+  <style>
+    :root {
+      --bg: #0B132B;
+      --surface: #121E3D;
+      --border: #1E2E57;
+      --text: #E8EEF9;
+      --sub: #96A9CC;
+      --label: #B5C4DF;
+      --log-bg: #080E20;
+      --btn-bg: #1A284F;
+      --btn-hover: #243769;
+      --btn-border: #2C417A;
+      --accent-text: #60A5FA;
+      --progress-bg: #121E3D;
+    }
+    body.light {
+      --bg: #F7F5F0;
+      --surface: #FFFDF9;
+      --border: #E0DBD1;
+      --text: #1F2937;
+      --sub: #5C6470;
+      --label: #454D57;
+      --log-bg: #FDFBF7;
+      --btn-bg: #ECE7DD;
+      --btn-hover: #E1DBD0;
+      --btn-border: #D2CBBF;
+      --accent-text: #1D4ED8;
+      --progress-bg: #E4DFD5;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    }
+    .app {
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .header-text { flex: 1; min-width: 0; }
+    .header-text h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+    }
+    .header-text p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--sub);
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--label);
+      margin-bottom: 6px;
+    }
+    .field { margin-bottom: 14px; }
+    input[type="url"], select {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+    select option {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    .row > * { flex: 1; }
+    button {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--text);
+    }
+    button:active { opacity: 0.85; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { height: 36px; font-size: 12px; padding: 0 12px; }
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      background: #3B82F6;
+      border-color: #3B82F6;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .btn-danger {
+      background: #B91C1C;
+      border-color: #991B1B;
+      color: #FFFFFF;
+    }
+    .info {
+      font-size: 13px;
+      color: var(--accent-text);
+      margin-top: 8px;
+      min-height: 18px;
+      word-break: break-word;
+    }
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--label);
+      margin: 18px 0 6px;
+      gap: 8px;
+    }
+    .speed { color: var(--sub); white-space: nowrap; }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--progress-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #3B82F6;
+      transition: width 0.2s ease;
+    }
+    .files {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .file-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid #3B82F6;
+      color: var(--accent-text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .file-size { font-size: 12px; color: var(--sub); white-space: nowrap; }
+    pre.log {
+      margin: 16px 0 0;
+      padding: 12px;
+      background: var(--log-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--label);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      height: 150px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 82vh;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal h2 { margin: 0; font-size: 16px; }
+    .modal-list {
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      flex: 1;
+    }
+    .pl-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .pl-item:last-child { border-bottom: none; }
+    .pl-item input { width: 18px; height: 18px; flex-shrink: 0; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <img class="logo" src="/icon.png" alt="حمّلني حمّل" />
+      <div class="header-text">
+        <h1>حمّلني حمّل</h1>
+        <p>YouTube, Vimeo, TikTok, Instagram, X, Twitch &amp; 1,000+ sites</p>
+      </div>
+      <button id="themeBtn" class="btn-sm" type="button">Light Mode</button>
+    </div>
+
+    <div class="field">
+      <label for="urlBox">Video or Playlist Link</label>
+      <input id="urlBox" type="url" placeholder="Paste video or playlist link..." autocomplete="off" />
+      <div class="row" style="margin-top:10px;">
+        <button id="pasteBtn" type="button">Paste</button>
+        <button id="fetchBtn" type="button">Fetch Info</button>
+      </div>
+      <div id="videoInfo" class="info"></div>
+      <button id="playlistBtn" class="hidden" type="button" style="width:100%;margin-top:8px;">Select Videos</button>
+    </div>
+
+    <div class="field">
+      <label for="qualityBox">Quality</label>
+      <select id="qualityBox"></select>
+    </div>
+
+    <button id="downloadBtn" class="btn-primary" type="button">Download</button>
+    <div class="row" style="margin-top:10px;">
+      <button id="cancelBtn" class="btn-danger" type="button" disabled>Cancel</button>
+    </div>
+
+    <div class="status-row">
+      <span id="statusText">Ready</span>
+      <span id="speedText" class="speed"></span>
+    </div>
+    <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+
+    <div id="filesBox" class="files"></div>
+    <pre id="logBox" class="log"></pre>
+  </div>
+
+  <!-- Playlist Picker Modal -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="modalTitle">Select Videos</h2>
+      <div class="row">
+        <button id="selectAllBtn" type="button" class="btn-sm">Select All</button>
+        <button id="clearAllBtn" type="button" class="btn-sm">Clear All</button>
+      </div>
+      <div id="modalList" class="modal-list"></div>
+      <div class="row">
+        <button id="closeModalBtn" type="button">Cancel</button>
+        <button id="applyModalBtn" type="button" class="btn-primary" style="height:44px;">Use Selection</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const themeBtn = $("themeBtn");
+    const themeMeta = $("themeMeta");
+    const urlBox = $("urlBox");
+    const pasteBtn = $("pasteBtn");
+    const fetchBtn = $("fetchBtn");
+    const videoInfo = $("videoInfo");
+    const playlistBtn = $("playlistBtn");
+    const qualityBox = $("qualityBox");
+    const downloadBtn = $("downloadBtn");
+    const cancelBtn = $("cancelBtn");
+    const statusText = $("statusText");
+    const speedText = $("speedText");
+    const progressFill = $("progressFill");
+    const filesBox = $("filesBox");
+    const logBox = $("logBox");
+    const modalBackdrop = $("modalBackdrop");
+    const modalTitle = $("modalTitle");
+    const modalList = $("modalList");
+
+    let playlistItems = [];
+    let playlistTitle = "";
+    let activeJobId = null;
+    let pollTimer = null;
+
+    function applyTheme(light) {
+      document.body.classList.toggle("light", light);
+      themeBtn.textContent = light ? "Dark Mode" : "Light Mode";
+      themeMeta.setAttribute("content", light ? "#F7F5F0" : "#0B132B");
+      localStorage.setItem("hamalni_theme", light ? "light" : "dark");
+    }
+    applyTheme(localStorage.getItem("hamalni_theme") === "light");
+    themeBtn.onclick = () => applyTheme(!document.body.classList.contains("light"));
+
+    function setDefaultQualities() {
+      qualityBox.innerHTML = "";
+      const presets = [
+        ["best", "Best available (MP4)"],
+        ["1080", "1080p (MP4)"],
+        ["720", "720p (MP4)"],
+        ["480", "480p (MP4)"],
+        ["360", "360p (MP4)"],
+        ["audio", "Audio only (MP3)"]
+      ];
+      for (const [val, label] of presets) {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = label;
+        qualityBox.appendChild(opt);
+      }
+      qualityBox.value = "720";
+    }
+    setDefaultQualities();
+
+    function formatBytes(b) {
+      if (!b) return "";
+      const mb = b / (1024 * 1024);
+      return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(b / 1024)} KB`;
+    }
+
+    function setBusy(busy) {
+      downloadBtn.disabled = busy;
+      fetchBtn.disabled = busy;
+      pasteBtn.disabled = busy;
+      urlBox.disabled = busy;
+      qualityBox.disabled = busy;
+      playlistBtn.disabled = busy;
+      cancelBtn.disabled = !busy;
+    }
+
+    function updatePlaylistSummary() {
+      const sel = playlistItems.filter((p) => p.selected).length;
+      videoInfo.textContent = `[Playlist] ${playlistTitle} — ${sel} of ${playlistItems.length} video(s) selected`;
+      playlistBtn.textContent = `Select Videos (${sel}/${playlistItems.length})`;
+    }
+
+    function openPlaylistModal() {
+      modalTitle.textContent = `${playlistTitle} (${playlistItems.length} videos)`;
+      modalList.innerHTML = "";
+      playlistItems.forEach((item) => {
+        const row = document.createElement("label");
+        row.className = "pl-item";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = item.selected;
+        cb.dataset.idx = item.index;
+        const txt = document.createElement("span");
+        txt.textContent = item.duration
+          ? `${item.index}. ${item.title} (${item.duration})`
+          : `${item.index}. ${item.title}`;
+        row.appendChild(cb);
+        row.appendChild(txt);
+        modalList.appendChild(row);
+      });
+      modalBackdrop.classList.add("open");
+    }
+
+    $("selectAllBtn").onclick = () => modalList.querySelectorAll("input").forEach((c) => (c.checked = true));
+    $("clearAllBtn").onclick = () => modalList.querySelectorAll("input").forEach((c) => (c.checked = false));
+    $("closeModalBtn").onclick = () => modalBackdrop.classList.remove("open");
+    $("applyModalBtn").onclick = () => {
+      modalList.querySelectorAll("input").forEach((c) => {
+        const idx = parseInt(c.dataset.idx, 10);
+        const it = playlistItems.find((p) => p.index === idx);
+        if (it) it.selected = c.checked;
+      });
+      updatePlaylistSummary();
+      modalBackdrop.classList.remove("open");
+    };
+    playlistBtn.onclick = openPlaylistModal;
+
+    pasteBtn.onclick = async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          urlBox.value = text.trim();
+          playlistItems = [];
+          playlistBtn.classList.add("hidden");
+          videoInfo.textContent = "";
+          setDefaultQualities();
+        }
+      } catch (_) {
+        urlBox.focus();
+      }
+    };
+
+    fetchBtn.onclick = async () => {
+      const url = urlBox.value.trim();
+      if (!url) return alert("Paste a video or playlist link first.");
+      playlistItems = [];
+      playlistBtn.classList.add("hidden");
+      videoInfo.textContent = "";
+      filesBox.innerHTML = "";
+      logBox.textContent = "";
+      statusText.textContent = "Fetching info...";
+      speedText.textContent = "";
+      setBusy(true);
+      try {
+        const res = await fetch("/api/info", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to fetch info");
+
+        if (data.type === "playlist") {
+          playlistTitle = data.title || "Playlist";
+          playlistItems = (data.entries || []).map((e) => ({ ...e, selected: true }));
+          playlistBtn.classList.remove("hidden");
+          updatePlaylistSummary();
+          statusText.textContent = "Playlist loaded — choose videos & tap Download";
+          openPlaylistModal();
+        } else {
+          videoInfo.textContent = data.duration
+            ? `[${data.site}] ${data.title} (${data.duration})`
+            : `[${data.site}] ${data.title}`;
+          if (Array.isArray(data.heights) && data.heights.length > 0) {
+            qualityBox.innerHTML = "";
+            const add = (v, l) => {
+              const o = document.createElement("option");
+              o.value = v;
+              o.textContent = l;
+              qualityBox.appendChild(o);
+            };
+            add("best", "Best available (MP4)");
+            for (const h of data.heights) add(String(h), `${h}p (MP4)`);
+            add("audio", "Audio only (MP3)");
+            qualityBox.value = data.heights.includes(720) ? "720" : "best";
+          }
+          statusText.textContent = "Info loaded — pick a quality & tap Download";
+        }
+      } catch (e) {
+        statusText.textContent = "Failed to fetch info";
+        logBox.textContent = e.message;
+      } finally {
+        setBusy(false);
+      }
+    };
+
+    downloadBtn.onclick = async () => {
+      const url = urlBox.value.trim();
+      if (!url) return alert("Paste a video or playlist link first.");
+      const isPlaylist = playlistItems.length > 0;
+      const selectedIndices = isPlaylist
+        ? playlistItems.filter((p) => p.selected).map((p) => p.index)
+        : [];
+      if (isPlaylist && selectedIndices.length === 0) {
+        return alert("Select at least one video from the playlist.");
+      }
+
+      filesBox.innerHTML = "";
+      logBox.textContent = "";
+      progressFill.style.width = "0%";
+      statusText.textContent = "Starting download...";
+      speedText.textContent = "";
+      setBusy(true);
+
+      try {
+        const res = await fetch("/api/download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url,
+            quality: qualityBox.value,
+            isPlaylist,
+            playlistItems: selectedIndices.length < playlistItems.length ? selectedIndices : []
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to start download");
+
+        activeJobId = data.jobId;
+        pollTimer = setInterval(pollStatus, 600);
+      } catch (e) {
+        statusText.textContent = "Failed to start";
+        logBox.textContent = e.message;
+        setBusy(false);
+      }
+    };
+
+    async function pollStatus() {
+      if (!activeJobId) return;
+      try {
+        const res = await fetch(`/api/status/${activeJobId}`);
+        const data = await res.json();
+        statusText.textContent = data.statusText || "";
+        speedText.textContent = data.speedText || "";
+        progressFill.style.width = `${data.progress || 0}%`;
+        logBox.textContent = (data.logs || []).join("\n");
+        logBox.scrollTop = logBox.scrollHeight;
+
+        if (data.status !== "running") {
+          clearInterval(pollTimer);
+          pollTimer = null;
+          setBusy(false);
+          if (data.status === "done" && Array.isArray(data.files)) {
+            filesBox.innerHTML = "";
+            for (const f of data.files) {
+              const a = document.createElement("a");
+              a.className = "file-link";
+              a.href = `/api/file/${activeJobId}/${encodeURIComponent(f.name)}`;
+              a.download = f.name;
+              a.innerHTML = `<span>⬇ ${f.name}</span><span class="file-size">${formatBytes(f.size)}</span>`;
+              filesBox.appendChild(a);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    cancelBtn.onclick = async () => {
+      if (!activeJobId) return;
+      await fetch(`/api/cancel/${activeJobId}`, { method: "POST" });
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      statusText.textContent = "Cancelled";
+      speedText.textContent = "";
+      setBusy(false);
+    };
+  </script>
+</body>
+</html>
